@@ -1,4 +1,4 @@
-const CACHE_NAME = 'focus-oled-v1';
+const CACHE_NAME = 'focus-oled-v3';
 const ASSETS = [
   './',
   './index.html',

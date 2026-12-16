@@ -1,11 +1,26 @@
 :root {
   --bg-oled: #000000;
-  --text-primary: #ffffff;
-  --ui-muted: #444444;
+  --clock-color: #ffffff;
+  --clock-shadow: none;
+  --ui-muted: #555555;
   --ui-subtle: #222222;
-  --ui-hover: #777777;
+  --ui-hover: #888888;
+  --ui-pill-bg: rgba(13, 13, 13, 0.75);
+  --ui-active-bg: #222222;
+  --ui-active-text: #ffffff;
   --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+}
+
+/* Adaptación automática de controles sobre fondos claros o fotos */
+.app-container[data-theme="light"] {
+  --ui-muted: rgba(35, 35, 35, 0.72);
+  --ui-subtle: rgba(0, 0, 0, 0.14);
+  --ui-hover: #1f1f1f;
+  --ui-pill-bg: rgba(255, 255, 255, 0.55);
+  --ui-active-bg: rgba(255, 255, 255, 0.9);
+  --ui-active-text: #1c1c1c;
+  --clock-shadow: 0 4px 24px rgba(0, 0, 0, 0.18), 0 1px 3px rgba(0, 0, 0, 0.22);
 }
 
 * {
@@ -20,7 +35,7 @@ html, body {
   width: 100%;
   height: 100%;
   background-color: var(--bg-oled);
-  color: var(--text-primary);
+  color: #ffffff;
   font-family: var(--font-sans);
   overflow: hidden;
   touch-action: manipulation;
@@ -35,6 +50,61 @@ html, body {
   align-items: center;
   padding: max(16px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
   background-color: var(--bg-oled);
+  transition: background 0.4s ease;
+}
+
+/* --- Fondos CSS Puros (Nitidez infinita y offline) --- */
+.bg-black {
+  background: #000000;
+}
+
+.bg-polka {
+  background-color: #FDF9C4;
+  background-image:
+    radial-gradient(#F4B8C1 16%, transparent 17%),
+    radial-gradient(#F4B8C1 16%, transparent 17%);
+  background-size: 64px 64px;
+  background-position: 0 0, 32px 32px;
+}
+
+.bg-watercolor {
+  background: linear-gradient(
+    180deg,
+    #CBE8F8 0%,
+    #D6EEF8 16%,
+    #FCE1CE 28%,
+    #FAD8C3 40%,
+    #E7D3F2 53%,
+    #E2CBF0 65%,
+    #FAD4E0 78%,
+    #D2F0E2 92%,
+    #C7ECDC 100%
+  );
+}
+
+.bg-mesh {
+  background-color: #FFF9C4;
+  background-image:
+    radial-gradient(at 15% 18%, #E1BEE7 0px, transparent 58%),
+    radial-gradient(at 85% 15%, #B3E5FC 0px, transparent 56%),
+    radial-gradient(at 82% 84%, #F8BBD0 0px, transparent 58%),
+    radial-gradient(at 18% 85%, #FFF9C4 0px, transparent 60%),
+    radial-gradient(at 50% 50%, #F3E5F5 0px, transparent 65%);
+}
+
+.bg-sunset {
+  background: linear-gradient(
+    155deg,
+    #F6D3E0 0%,
+    #FADCC8 50%,
+    #C7DCEB 100%
+  );
+}
+
+.bg-custom {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
 }
 
 /* Atenuación automática cuando el reloj está en marcha */
@@ -44,12 +114,12 @@ html, body {
 }
 
 .app-container[data-running="true"] .ui-chrome {
-  opacity: 0.22;
+  opacity: 0.24;
 }
 
 .app-container[data-running="true"] .ui-chrome:hover,
 .app-container[data-running="true"] .ui-chrome:focus-within {
-  opacity: 0.9;
+  opacity: 0.92;
 }
 
 /* Barra superior */
@@ -65,8 +135,10 @@ html, body {
 .mode-switcher {
   display: flex;
   gap: 6px;
-  background: #0d0d0d;
+  background: var(--ui-pill-bg);
   border: 1px solid var(--ui-subtle);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   padding: 4px;
   border-radius: 999px;
 }
@@ -84,8 +156,8 @@ html, body {
 }
 
 .mode-btn.active {
-  background: var(--ui-subtle);
-  color: var(--text-primary);
+  background: var(--ui-active-bg);
+  color: var(--ui-active-text);
 }
 
 .top-actions {
@@ -94,8 +166,10 @@ html, body {
 }
 
 .icon-btn {
-  background: transparent;
-  border: 1px solid transparent;
+  background: var(--ui-pill-bg);
+  border: 1px solid var(--ui-subtle);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   color: var(--ui-muted);
   width: 38px;
   height: 38px;
@@ -107,8 +181,8 @@ html, body {
 }
 
 .icon-btn:hover {
-  color: var(--text-primary);
-  border-color: var(--ui-subtle);
+  color: var(--ui-active-text);
+  border-color: var(--ui-hover);
 }
 
 .hidden {
@@ -128,16 +202,33 @@ html, body {
   border: none;
   color: var(--ui-muted);
   font-size: 0.85rem;
+  font-weight: 500;
   letter-spacing: 0.04em;
   padding: 4px 8px;
   cursor: pointer;
-  border-bottom: 1px solid transparent;
+  border-bottom: 1.5px solid transparent;
   transition: color 0.2s, border-color 0.2s;
+  position: relative;
 }
 
 .phase-btn.active {
-  color: #cccccc;
-  border-bottom-color: #666666;
+  color: var(--clock-color);
+  border-bottom-color: var(--clock-color);
+  text-shadow: var(--clock-shadow);
+}
+
+/* Indicador discreto cuando una pestaña no activa tiene tiempo pausado en progreso */
+.phase-btn.has-progress::after,
+.mode-btn.has-progress::after {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: var(--clock-color);
+  margin-left: 6px;
+  vertical-align: middle;
+  opacity: 0.75;
 }
 
 /* Reloj Central Gigante */
@@ -156,16 +247,16 @@ html, body {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-weight: 700;
-  color: var(--text-primary);
+  color: var(--clock-color);
+  text-shadow: var(--clock-shadow);
   line-height: 1;
   letter-spacing: -0.04em;
   text-align: center;
-  /* Tamaño máximo responsivo para formatos MM:SS (5 chars) */
   font-size: min(29vw, 44vh);
   white-space: nowrap;
+  transition: color 0.3s ease, text-shadow 0.3s ease;
 }
 
-/* Ajuste automático cuando se muestran horas HH:MM:SS (8 chars) */
 .time-display.has-hours {
   font-size: min(19.5vw, 38vh);
 }
@@ -173,6 +264,7 @@ html, body {
 .status-hint {
   margin-top: 14px;
   font-size: 0.72rem;
+  font-weight: 600;
   letter-spacing: 0.22em;
   color: var(--ui-muted);
   text-transform: uppercase;
@@ -186,9 +278,11 @@ html, body {
 }
 
 .action-btn {
-  background: transparent;
+  background: var(--ui-pill-bg);
   border: 1px solid var(--ui-subtle);
-  color: var(--ui-hover);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--ui-muted);
   font-size: 0.9rem;
   font-weight: 500;
   padding: 10px 26px;
@@ -198,41 +292,61 @@ html, body {
 }
 
 .action-btn.primary {
-  border-color: #333333;
-  color: #dddddd;
+  border-color: var(--clock-color);
+  color: var(--clock-color);
+  text-shadow: var(--clock-shadow);
 }
 
 .action-btn:hover {
-  border-color: #666666;
-  color: var(--text-primary);
+  border-color: var(--ui-hover);
+  color: var(--ui-active-text);
 }
 
 /* Modal de Configuración */
 .settings-modal {
   margin: auto;
-  background: #0a0a0a;
-  color: var(--text-primary);
+  background: #0d0d0d;
+  color: #ffffff;
   border: 1px solid #262626;
-  border-radius: 18px;
-  padding: 24px;
-  width: min(92vw, 380px);
+  border-radius: 20px;
+  padding: 22px;
+  width: min(92vw, 410px);
+  max-height: 88dvh;
+  overflow: hidden;
 }
 
 .settings-modal::backdrop {
-  background: rgba(0, 0, 0, 0.85);
-  backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(5px);
+}
+
+.settings-modal form {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(88dvh - 44px);
 }
 
 .modal-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 18px;
+  margin-bottom: 14px;
 }
 
 .modal-header h2 {
   font-size: 1.05rem;
   font-weight: 600;
+}
+
+.modal-header .icon-btn {
+  background: transparent;
+  border-color: transparent;
+  color: #777777;
+}
+
+.modal-scroll {
+  overflow-y: auto;
+  padding-right: 4px;
 }
 
 .settings-group {
@@ -243,8 +357,15 @@ html, body {
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  color: #666666;
+  color: #777777;
   margin-bottom: 10px;
+}
+
+.sub-label {
+  display: block;
+  font-size: 0.84rem;
+  color: #bbbbbb;
+  margin-bottom: 8px;
 }
 
 .input-row {
@@ -258,7 +379,7 @@ html, body {
 
 .input-row input {
   width: 76px;
-  background: #141414;
+  background: #161616;
   border: 1px solid #2c2c2c;
   color: #ffffff;
   font-family: var(--font-mono);
@@ -268,9 +389,108 @@ html, body {
   text-align: right;
 }
 
+/* Grid de Miniaturas de Fondos */
+.bg-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.bg-swatch {
+  height: 54px;
+  border-radius: 12px;
+  border: 2px solid #2a2a2a;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 5px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #ffffff;
+  transition: transform 0.15s ease, border-color 0.2s ease;
+  position: relative;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+}
+
+.bg-swatch span {
+  background: rgba(0, 0, 0, 0.52);
+  padding: 2px 7px;
+  border-radius: 6px;
+  backdrop-filter: blur(2px);
+}
+
+.bg-swatch:hover {
+  transform: scale(1.03);
+}
+
+.bg-swatch.active {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.25);
+}
+
+.bg-swatch.bg-polka {
+  background-size: 24px 24px;
+  background-position: 0 0, 12px 12px;
+}
+
+.bg-upload {
+  background: #181818;
+  border-style: dashed;
+  border-color: #444444;
+  align-items: center;
+}
+
+.upload-hint {
+  margin-top: 6px;
+  font-size: 0.76rem;
+  color: #F8BBD0;
+}
+
+/* Paleta de Círculos de Color */
+.color-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.color-dot {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid #333333;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.2s ease;
+}
+
+.color-dot:hover {
+  transform: scale(1.12);
+}
+
+.color-dot.active {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 2px #0d0d0d, 0 0 0 4px #ffffff;
+}
+
 .modal-actions {
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  margin-top: 20px;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid #1e1e1e;
+}
+
+.modal-actions .action-btn {
+  background: #161616;
+  border-color: #333333;
+  color: #cccccc;
+  text-shadow: none;
+}
+
+.modal-actions .action-btn.primary {
+  border-color: #ffffff;
+  color: #ffffff;
 }

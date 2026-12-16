@@ -7,19 +7,19 @@
 
   <!-- PWA & iOS / iPadOS Standalone -->
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#000000" />
+  <meta name="theme-color" content="#000000" id="meta-theme-color" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Focus OLED" />
 
-  <!-- Icono SVG minimalista integrado (Negro puro + Reloj blanco) -->
+  <!-- Icono SVG minimalista integrado -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23000000'/%3E%3Ccircle cx='256' cy='256' r='168' fill='none' stroke='%23FFFFFF' stroke-width='28'/%3E%3Cpath d='M256 152v104l72 44' fill='none' stroke='%23FFFFFF' stroke-width='28' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23000000'/%3E%3Ccircle cx='256' cy='256' r='168' fill='none' stroke='%23FFFFFF' stroke-width='28'/%3E%3Cpath d='M256 152v104l72 44' fill='none' stroke='%23FFFFFF' stroke-width='28' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main id="app" class="app-container" data-running="false">
+  <main id="app" class="app-container bg-black" data-running="false" data-theme="dark">
     
     <!-- Barra Superior Discreta -->
     <header class="top-bar ui-chrome">
@@ -38,7 +38,7 @@
         </button>
 
         <!-- Botón Ajustes -->
-        <button type="button" id="settings-btn" class="icon-btn" title="Configurar tiempos" aria-label="Configurar tiempos">
+        <button type="button" id="settings-btn" class="icon-btn" title="Configuración y estilo" aria-label="Configuración y estilo">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"/>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
@@ -70,35 +70,78 @@
     <dialog id="settings-dialog" class="settings-modal">
       <form method="dialog" id="settings-form">
         <div class="modal-header">
-          <h2>Configuración de Tiempos</h2>
+          <h2>Configuración</h2>
           <button type="button" id="close-settings" class="icon-btn" aria-label="Cerrar">✕</button>
         </div>
 
-        <div class="settings-group">
-          <h3>Pomodoro (minutos)</h3>
-          <div class="input-row">
-            <label for="cfg-work">Estudio</label>
-            <input type="number" id="cfg-work" min="1" max="180" value="25" required />
+        <div class="modal-scroll">
+          <div class="settings-group">
+            <h3>Pomodoro (minutos)</h3>
+            <div class="input-row">
+              <label for="cfg-work">Estudio</label>
+              <input type="number" id="cfg-work" min="1" max="180" value="25" required />
+            </div>
+            <div class="input-row">
+              <label for="cfg-short">Descanso corto</label>
+              <input type="number" id="cfg-short" min="1" max="60" value="5" required />
+            </div>
+            <div class="input-row">
+              <label for="cfg-long">Descanso largo</label>
+              <input type="number" id="cfg-long" min="1" max="90" value="15" required />
+            </div>
           </div>
-          <div class="input-row">
-            <label for="cfg-short">Descanso corto</label>
-            <input type="number" id="cfg-short" min="1" max="60" value="5" required />
-          </div>
-          <div class="input-row">
-            <label for="cfg-long">Descanso largo</label>
-            <input type="number" id="cfg-long" min="1" max="90" value="15" required />
-          </div>
-        </div>
 
-        <div class="settings-group">
-          <h3>Cuenta Atrás Libre</h3>
-          <div class="input-row">
-            <label for="cfg-cd-hours">Horas</label>
-            <input type="number" id="cfg-cd-hours" min="0" max="23" value="1" required />
+          <div class="settings-group">
+            <h3>Cuenta Atrás Libre</h3>
+            <div class="input-row">
+              <label for="cfg-cd-hours">Horas</label>
+              <input type="number" id="cfg-cd-hours" min="0" max="23" value="1" required />
+            </div>
+            <div class="input-row">
+              <label for="cfg-cd-mins">Minutos</label>
+              <input type="number" id="cfg-cd-mins" min="0" max="59" value="0" required />
+            </div>
           </div>
-          <div class="input-row">
-            <label for="cfg-cd-mins">Minutos</label>
-            <input type="number" id="cfg-cd-mins" min="0" max="59" value="0" required />
+
+          <!-- Sección: Estilo y Fondos (Paulii) -->
+          <div class="settings-group">
+            <h3>Estilo y Fondos (Paulii)</h3>
+            
+            <label class="sub-label">Fondo de pantalla</label>
+            <div class="bg-grid" id="bg-selector">
+              <button type="button" class="bg-swatch bg-black active" data-bg="black" title="Clásico Negro" aria-label="Clásico Negro">
+                <span>Negro</span>
+              </button>
+              <button type="button" class="bg-swatch bg-polka" data-bg="polka" title="Lunares Pastel" aria-label="Lunares Pastel">
+                <span>Lunares</span>
+              </button>
+              <button type="button" class="bg-swatch bg-watercolor" data-bg="watercolor" title="Rayas Acuarela Pastel" aria-label="Rayas Acuarela Pastel">
+                <span>Acuarela</span>
+              </button>
+              <button type="button" class="bg-swatch bg-mesh" data-bg="mesh" title="Fusión Pastel" aria-label="Fusión Pastel">
+                <span>Fusión</span>
+              </button>
+              <button type="button" class="bg-swatch bg-sunset" data-bg="sunset" title="Atardecer Pastel" aria-label="Atardecer Pastel">
+                <span>Atardecer</span>
+              </button>
+              <label class="bg-swatch bg-upload" id="custom-bg-tile" title="Subir foto propia" aria-label="Subir foto de galería">
+                <input type="file" id="bg-file-input" accept="image/*" hidden />
+                <span>+ Foto</span>
+              </label>
+            </div>
+            <p id="upload-feedback" class="upload-hint hidden"></p>
+
+            <label class="sub-label" style="margin-top: 14px;">Color de números</label>
+            <div class="color-palette" id="color-selector">
+              <button type="button" class="color-dot active" data-color="#FFFFFF" style="background-color: #FFFFFF;" title="Blanco Puro" aria-label="Blanco Puro"></button>
+              <button type="button" class="color-dot" data-color="#2D2D2D" style="background-color: #2D2D2D;" title="Gris Oscuro / Carbón" aria-label="Gris Oscuro Carbón"></button>
+              <button type="button" class="color-dot" data-color="#F8BBD0" style="background-color: #F8BBD0;" title="Rosa Pastel" aria-label="Rosa Pastel"></button>
+              <button type="button" class="color-dot" data-color="#B3E5FC" style="background-color: #B3E5FC;" title="Azul Cielo Pastel" aria-label="Azul Cielo Pastel"></button>
+              <button type="button" class="color-dot" data-color="#C8E6C9" style="background-color: #C8E6C9;" title="Verde Menta Pastel" aria-label="Verde Menta Pastel"></button>
+              <button type="button" class="color-dot" data-color="#E1BEE7" style="background-color: #E1BEE7;" title="Lila / Lavanda Pastel" aria-label="Lila Lavanda Pastel"></button>
+              <button type="button" class="color-dot" data-color="#FFF9C4" style="background-color: #FFF9C4;" title="Amarillo Vainilla Pastel" aria-label="Amarillo Vainilla Pastel"></button>
+              <button type="button" class="color-dot" data-color="#FFCCBC" style="background-color: #FFCCBC;" title="Melocotón Pastel" aria-label="Melocotón Pastel"></button>
+            </div>
           </div>
         </div>
 
