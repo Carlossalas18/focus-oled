@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Focus OLED — Reloj de Estudio</title>
+
+  <!-- PWA & iOS / iPadOS Standalone -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Focus OLED" />
+
+  <!-- Icono SVG minimalista integrado (Negro puro + Reloj blanco) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23000000'/%3E%3Ccircle cx='256' cy='256' r='168' fill='none' stroke='%23FFFFFF' stroke-width='28'/%3E%3Cpath d='M256 152v104l72 44' fill='none' stroke='%23FFFFFF' stroke-width='28' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23000000'/%3E%3Ccircle cx='256' cy='256' r='168' fill='none' stroke='%23FFFFFF' stroke-width='28'/%3E%3Cpath d='M256 152v104l72 44' fill='none' stroke='%23FFFFFF' stroke-width='28' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main id="app" class="app-container" data-running="false">
+    
+    <!-- Barra Superior Discreta -->
+    <header class="top-bar ui-chrome">
+      <nav class="mode-switcher" aria-label="Selector de modo">
+        <button type="button" class="mode-btn active" data-mode="pomodoro">Pomodoro</button>
+        <button type="button" class="mode-btn" data-mode="countdown">Cuenta Atrás</button>
+      </nav>
+
+      <div class="top-actions">
+        <!-- Botón Picture-in-Picture (solo visible si el navegador de escritorio lo soporta) -->
+        <button type="button" id="pip-btn" class="icon-btn hidden" title="Ventana flotante (Always on Top)" aria-label="Abrir en ventana flotante">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2"/>
+            <rect x="12" y="10" width="8" height="5" rx="1" fill="currentColor"/>
+          </svg>
+        </button>
+
+        <!-- Botón Ajustes -->
+        <button type="button" id="settings-btn" class="icon-btn" title="Configurar tiempos" aria-label="Configurar tiempos">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Subselector de fase (solo en modo Pomodoro) -->
+    <div id="pomodoro-phases" class="phase-bar ui-chrome">
+      <button type="button" class="phase-btn active" data-phase="work">Estudio</button>
+      <button type="button" class="phase-btn" data-phase="short">Descanso Corto</button>
+      <button type="button" class="phase-btn" data-phase="long">Descanso Largo</button>
+    </div>
+
+    <!-- Zona Central Táctil (Tocar para Iniciar/Pausar) -->
+    <section id="clock-area" class="clock-wrapper" role="button" tabindex="0" aria-label="Tocar para iniciar o pausar el temporizador">
+      <div id="time-display" class="time-display">25:00</div>
+      <div id="status-hint" class="status-hint ui-chrome">TOCA PARA INICIAR</div>
+    </section>
+
+    <!-- Controles Inferiores -->
+    <footer class="bottom-bar ui-chrome">
+      <button type="button" id="toggle-btn" class="action-btn primary">Iniciar</button>
+      <button type="button" id="reset-btn" class="action-btn secondary" aria-label="Reiniciar temporizador">Reiniciar</button>
+    </footer>
+
+    <!-- Modal Discreto de Configuración -->
+    <dialog id="settings-dialog" class="settings-modal">
+      <form method="dialog" id="settings-form">
+        <div class="modal-header">
+          <h2>Configuración de Tiempos</h2>
+          <button type="button" id="close-settings" class="icon-btn" aria-label="Cerrar">✕</button>
+        </div>
+
+        <div class="settings-group">
+          <h3>Pomodoro (minutos)</h3>
+          <div class="input-row">
+            <label for="cfg-work">Estudio</label>
+            <input type="number" id="cfg-work" min="1" max="180" value="25" required />
+          </div>
+          <div class="input-row">
+            <label for="cfg-short">Descanso corto</label>
+            <input type="number" id="cfg-short" min="1" max="60" value="5" required />
+          </div>
+          <div class="input-row">
+            <label for="cfg-long">Descanso largo</label>
+            <input type="number" id="cfg-long" min="1" max="90" value="15" required />
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <h3>Cuenta Atrás Libre</h3>
+          <div class="input-row">
+            <label for="cfg-cd-hours">Horas</label>
+            <input type="number" id="cfg-cd-hours" min="0" max="23" value="1" required />
+          </div>
+          <div class="input-row">
+            <label for="cfg-cd-mins">Minutos</label>
+            <input type="number" id="cfg-cd-mins" min="0" max="59" value="0" required />
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="test-sound-btn" class="action-btn secondary">Probar sonido</button>
+          <button type="submit" class="action-btn primary">Guardar</button>
+        </div>
+      </form>
+    </dialog>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
